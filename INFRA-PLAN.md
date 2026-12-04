@@ -12,7 +12,7 @@ at most it holds an optional backup copy.
 | Stock AI Pro (api.stockai-pro.com) | Hetzner (its jobs too) | No |
 | Storefront website + checkout | Hetzner | No |
 | Storefront scheduled jobs (13) | PC Task Scheduler | **Yes** |
-| Video studio app (legacy UI) | PC | Retiring — Claude Code now produces videos directly |
+| Video studio app | PC | Kept as-is, non-critical; Claude Code does the actual production |
 | Money Decisions | **unknown — current host to confirm** | ? |
 
 Server: Hetzner CPX32 `ubuntu-8gb-hel1-1`, Helsinki, 95.216.208.174, 4 vCPU, 8 GB RAM
@@ -47,13 +47,13 @@ Fixed price: load can slow or crash things, but cannot raise the bill.
 | 0 | Disable the 7 Gemini jobs on the PC (Replenish, RetryRejected, GenerateBlogPost, TranslateContent, DiscoverBlueprints, BlueprintPrompts, PresetGenerate); check Google billing | No |
 | 1 | Server crontab: reconcile-orders, cleanup-bespoke, buffer-check, winners → `curl 127.0.0.1:3007/api/cron/<name>` with `X-Cron-Token`; disable same on PC | No |
 | 2 | Storefront: shared AI function → OpenRouter (translate, product-vision, verify-design, detect-text-bbox) | Small |
-| 3 | ~~Port video studio off Gemini~~ — dropped: video studio is retired | — |
-| 4 | ~~Containerize video studio~~ — dropped. Instead: Claude Code produces videos (ComfyDeploy for GPU, FFmpeg/Remotion in the session or on Hetzner at night) | — |
+| 3 | Video studio stays as-is (no porting). Its stored videos go under the retention policy (keep recipes/clips/winners, prune the rest) | No |
+| 4 | ~~Containerize video studio~~ — not needed. Production: Claude Code produces videos (ComfyDeploy for GPU, FFmpeg/Remotion in the session or on Hetzner at night) | — |
 | 5 | Nightly retention cleanup + disk alerts on the server | Small |
 | 6 | Optional: nightly backup of "forever" folder to PC or Storage Box | No |
 
 ## After setup — Capability UI ("compass")
-Video studio is retired; Claude Code already does the work better. Next we put a **simple UI on
+Claude Code already produces better results than video studio's own pipelines. Video studio stays as a base; Next we put a **simple UI on
 top of capabilities that already exist**, so routine runs don't need a Claude session (cheaper).
 
 **Principle:** we don't build new generation logic in the UI. Each proven capability becomes a
@@ -64,7 +64,7 @@ top of capabilities that already exist**, so routine runs don't need a Claude se
    avatar) — where the scripts/workflows live, inputs, outputs, cost per run.
 2. **Turn each into a recipe:** one command + JSON parameters (ComfyDeploy deployment, model,
    voice, length, style…). Saved in GitHub, outputs follow the retention policy.
-3. **Compass UI** (light web page on Hetzner, admin-only):
+3. **Compass UI** — possibly built on top of video studio (reuse its app/UI shell), admin-only:
    - Start screen: *what do you want to make?* — virtual avatar, reel, edit a video, music,
      product promo, marketing assets.
    - Each choice opens only the inputs that recipe uses (upload an image **or** have AI generate it, script, voice…).
@@ -77,6 +77,9 @@ top of capabilities that already exist**, so routine runs don't need a Claude se
 **First target: virtual avatar of the owner explaining topics** → a new YouTube channel
 (and likely Instagram). Check and turn into a recipe: Claude Code's native reel creation
 (the old video-studio reel section never worked well).
+
+**Video studio rules:** keep it while it does no harm — it never blocks the storefront or
+server jobs, it holds no Gemini keys in active use, and its storage follows the retention policy.
 
 ## Still open
 1. Make the live (prod) database the master; retire the "copy local DB to prod" step.
